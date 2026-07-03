@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Report</title>
+<style>
+  :root {
+    --cream: #FAF6F0; --ink: #2A2622; --paper: #FFFFFF; --rule: #E4DCD1;
+    --accent: #B5502F; --accent-soft: #F1DED4;
+    --pending: #C8862B; --preparing: #3E6FA6; --ready: #3C8D5B; --served: #7A7369; --cancel: #B23A3A; --closed: #7A7369;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--cream); color: var(--ink); font-family: var(--sans); }
+  header { display: flex; align-items: baseline; justify-content: space-between; padding: 22px 32px 16px; border-bottom: 2px solid var(--ink); }
+  header .brand { display: flex; align-items: baseline; gap: 10px; }
+  header .mark { font-family: var(--mono); font-weight: 700; font-size: 13px; letter-spacing: 0.12em; background: var(--ink); color: var(--cream); padding: 4px 8px; }
+  header h1 { font-size: 20px; font-weight: 600; margin: 0; }
+  nav a { font-family: var(--mono); font-size: 12px; color: var(--ink); text-decoration: none; border: 1px solid var(--ink); padding: 6px 12px; margin-left: 8px; }
+  nav a:hover { background: var(--ink); color: var(--cream); }
+
+  .controls { display: flex; align-items: center; gap: 12px; padding: 20px 32px; border-bottom: 1.5px solid var(--rule); }
+  .controls label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #8a8175; }
+  .controls input[type=date] { padding: 8px 10px; border: 1.5px solid var(--rule); background: var(--paper); font-size: 14px; }
+  .controls button { font-family: var(--mono); font-size: 12px; padding: 8px 14px; border: 1.5px solid var(--ink); background: var(--paper); cursor: pointer; text-transform: uppercase; }
+  .controls button:hover { background: var(--ink); color: var(--cream); }
+
+  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; padding: 20px 32px; }
+  .stat { background: var(--paper); border: 1.5px solid var(--ink); padding: 14px 16px; }
+  .stat .label { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #8a8175; margin-bottom: 6px; }
+  .stat .value { font-family: var(--mono); font-size: 26px; font-weight: 700; }
+
+  .content { display: grid; grid-template-columns: 320px 1fr; gap: 0; }
+  .items-panel { padding: 0 32px 32px; border-right: 1.5px solid var(--rule); }
+  .items-panel h2, .orders-panel h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #8a8175; margin: 0 0 12px; }
+  .item-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--rule); font-size: 14px; }
+  .item-row .qty { font-family: var(--mono); color: var(--accent); font-weight: 700; }
+
+  .orders-panel { padding: 0 32px 32px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: #8a8175; padding: 8px 6px; border-bottom: 2px solid var(--ink); }
+  td { padding: 9px 6px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .status-badge { font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 7px; color: white; white-space: nowrap; }
+  .status-PENDING { background: var(--pending); }
+  .status-PREPARING { background: var(--preparing); }
+  .status-READY { background: var(--ready); }
+  .status-SERVED { background: var(--served); }
+  .status-CLOSED { background: var(--closed); }
+  .status-CANCELLED { background: var(--cancel); }
+  .empty { font-family: var(--mono); font-size: 13px; color: #b0a898; padding: 30px 0; text-align: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="mark">RPT</span>
+    <h1>Daily Report</h1>
+  </div>
+  <nav><a href="/frontdesk">Front Desk</a><a href="/kitchen">Kitchen</a></nav>
+</header>
+
+<div class="controls">
+  <label for="datePick">Date</label>
+  <input type="date" id="datePick">
+  <button onclick="loadReport()">View Report</button>
+</div>
+
+<div class="summary" id="summary"></div>
+
+<div class="content">
+  <div class="items-panel">
+    <h2>Items Sold</h2>
+    <div id="itemBreakdown"></div>
+  </div>
+  <div class="orders-panel">
+    <h2>All Orders</h2>
+    <div id="ordersTable"></div>
+  </div>
+</div>
+
+<script>
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+document.getElementById('datePick').value = todayStr();
+
+async function loadReport() {
+  const date = document.getElementById('datePick').value;
+  if (!date) return;
+  const res = await fetch(`/api/reports/daily?date=${date}`);
+  const r = await res.json();
+  renderSummary(r);
+  renderItems(r);
+  renderOrders(r);
+}
+
+function renderSummary(r) {
+  const statuses = ['PENDING','PREPARING','READY','SERVED','CLOSED','CANCELLED'];
+  let html = `
+    <div class="stat"><div class="label">Total Orders</div><div class="value">${r.total_orders}</div></div>
+    <div class="stat"><div class="label">Est. Revenue</div><div class="value">$${r.estimated_revenue.toFixed(2)}</div></div>`;
+  statuses.forEach(s => {
+    if (r.status_counts[s]) {
+      html += `<div class="stat"><div class="label">${s}</div><div class="value">${r.status_counts[s]}</div></div>`;
+    }
+  });
+  document.getElementById('summary').innerHTML = html;
+}
+
+function renderItems(r) {
+  const el = document.getElementById('itemBreakdown');
+  if (r.item_breakdown.length === 0) {
+    el.innerHTML = '<div class="empty">No items sold</div>';
+    return;
+  }
+  el.innerHTML = r.item_breakdown.map(i => `
+    <div class="item-row"><span>${i.name}</span><span class="qty">×${i.qty}</span></div>
+  `).join('');
+}
+
+function renderOrders(r) {
+  const el = document.getElementById('ordersTable');
+  if (r.orders.length === 0) {
+    el.innerHTML = '<div class="empty">No orders on this date</div>';
+    return;
+  }
+  const rows = r.orders.map(o => {
+    const itemsStr = o.items.map(i => `${i.name} ×${i.qty}`).join(', ');
+    const time = new Date(o.created_at + 'Z').toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    return `
+      <tr>
+        <td><strong>${o.order_number}</strong></td>
+        <td>${time}</td>
+        <td>${o.table_no}</td>
+        <td>${itemsStr}</td>
+        <td><span class="status-badge status-${o.status}">${o.status}</span></td>
+      </tr>`;
+  }).join('');
+  el.innerHTML = `
+    <table>
+      <thead><tr><th>Order #</th><th>Time</th><th>Table</th><th>Items</th><th>Status</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+loadReport();
+</script>
+</body>
+</html>
