@@ -1,12 +1,13 @@
 import json
 from sqlalchemy.orm import Session
-from sqlalchemy import or_
+from sqlalchemy import or_, text
 
-import models
-import schemas
-import notifications
+from backend import models
+from backend import schemas
+from backend import notifications
 
 ORDER_NUMBER_OFFSET = 1000  # so orders read as ORD-1001, ORD-1002 ...
+ONLINE_ORDER_NUMBER_OFFSET = 4999  # so online orders start in the ORD-5000 range
 
 DEFAULT_MENU = [
     ("Pav Bhali", "Main", 10),
@@ -47,34 +48,61 @@ def get_menu(db: Session):
     )
 
 
-def _serialize_order(order: models.Order) -> schemas.OrderOut:
+def _serialize_order(order: models.Order, db: Session) -> schemas.OrderOut:
+    items = json.loads(order.items)
+    menu_prices = {m.name: m.price for m in db.query(models.MenuItem).all()}
+    subtotal = round(sum(menu_prices.get(item["name"], 0.0) * item["qty"] for item in items), 2)
+    discount = max(0.0, float(order.discount or 0.0))
+    discount_amount = round(subtotal * discount / 100.0, 2)
+    taxable_base = max(0.0, subtotal - discount_amount)
+    tax = round(taxable_base * 0.13, 2) if (order.payment_type or "cash").lower() == "credit" else 0.0
+    total = round(taxable_base + tax, 2)
+    cash_paid = max(0.0, float(order.cash_paid or 0.0))
+    change_due = round(max(0.0, cash_paid - total), 2)
+
     return schemas.OrderOut(
         id=order.id,
         order_number=order.order_number,
         table_no=order.table_no,
         is_mobile=models.looks_like_phone_number(order.table_no),
-        items=json.loads(order.items),
+        items=items,
         status=order.status,
+        payment_type=(order.payment_type or "cash").lower(),
+        discount=discount,
+        cash_paid=cash_paid,
+        change_due=change_due,
+        subtotal=subtotal,
+        tax=tax,
+        total=total,
         notes=order.notes,
         created_at=order.created_at,
         updated_at=order.updated_at,
     )
 
 
-def create_order(db: Session, order_in: schemas.OrderCreate) -> schemas.OrderOut:
+def create_order(
+    db: Session,
+    order_in: schemas.OrderCreate,
+    initial_status: str = "PENDING",
+    order_number_offset: int = ORDER_NUMBER_OFFSET,
+) -> schemas.OrderOut:
+    payment_type = (order_in.payment_type or "cash").lower()
     order = models.Order(
         order_number="TEMP",
         table_no=order_in.table_no,
         items=json.dumps([item.model_dump() for item in order_in.items]),
-        status="PENDING",
+        status=(initial_status or "PENDING").upper(),
         notes=order_in.notes,
+        payment_type=payment_type,
+        discount=max(0.0, float(order_in.discount or 0.0)),
+        cash_paid=max(0.0, float(order_in.cash_paid or 0.0)) if payment_type == "cash" else 0.0,
     )
     db.add(order)
     db.flush()  # get the auto-increment id without committing yet
-    order.order_number = f"ORD-{order.id + ORDER_NUMBER_OFFSET}"
+    order.order_number = f"ORD-{order.id + order_number_offset}"
     db.commit()
     db.refresh(order)
-    return _serialize_order(order)
+    return _serialize_order(order, db)
 
 
 def get_active_orders(db: Session):
@@ -84,7 +112,7 @@ def get_active_orders(db: Session):
         .order_by(models.Order.created_at.asc())
         .all()
     )
-    return [_serialize_order(o) for o in orders]
+    return [_serialize_order(o, db) for o in orders]
 
 
 def get_order(db: Session, order_id: int):
@@ -100,7 +128,7 @@ def get_orders_by_date(db: Session, date_str: str):
         .order_by(models.Order.created_at.asc())
         .all()
     )
-    return [_serialize_order(o) for o in orders]
+    return [_serialize_order(o, db) for o in orders]
 
 
 def build_daily_report(db: Session, date_str: str):
@@ -117,7 +145,7 @@ def build_daily_report(db: Session, date_str: str):
         status_counts[o.status] = status_counts.get(o.status, 0) + 1
         for it in o.items:
             item_counts[it.name] = item_counts.get(it.name, 0) + it.qty
-            revenue += menu_prices.get(it.name, 0.0) * it.qty
+        revenue += o.total
 
     item_breakdown = sorted(
         [{"name": name, "qty": qty} for name, qty in item_counts.items()],
@@ -132,6 +160,19 @@ def build_daily_report(db: Session, date_str: str):
         "estimated_revenue": round(revenue, 2),
         "orders": orders,
     }
+
+
+def ensure_order_columns(db: Session):
+    if db.bind.dialect.name == "sqlite":
+        result = db.execute(text("PRAGMA table_info(orders)"))
+        columns = [row[1] for row in result.fetchall()]
+        if "payment_type" not in columns:
+            db.execute(text("ALTER TABLE orders ADD COLUMN payment_type TEXT DEFAULT 'cash'"))
+        if "discount" not in columns:
+            db.execute(text("ALTER TABLE orders ADD COLUMN discount FLOAT DEFAULT 0.0"))
+        if "cash_paid" not in columns:
+            db.execute(text("ALTER TABLE orders ADD COLUMN cash_paid FLOAT DEFAULT 0.0"))
+        db.commit()
 
 
 def update_status(db: Session, order_id: int, status: str):
@@ -155,4 +196,4 @@ def update_status(db: Session, order_id: int, status: str):
 
     db.commit()
     db.refresh(order)
-    return _serialize_order(order)
+    return _serialize_order(order, db)

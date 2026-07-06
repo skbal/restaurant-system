@@ -40,6 +40,7 @@
   .column:last-child { border-right: none; }
   .col-head { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
   .col-head .swatch { width: 10px; height: 10px; }
+  .swatch.PAYMENT { background: #7a4b2f; }
   .swatch.PENDING { background: var(--pending); }
   .swatch.PREPARING { background: var(--preparing); }
   .swatch.READY { background: var(--ready); }
@@ -51,6 +52,7 @@
     padding: 12px 14px 14px;
     margin-bottom: 14px;
   }
+  .ticket.PAYMENT { border-left-color: #7a4b2f; }
   .ticket.PREPARING { border-left-color: var(--preparing); }
   .ticket.READY { border-left-color: var(--ready); }
   .ticket.overdue {
@@ -89,6 +91,7 @@
     font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.04em; text-transform: uppercase;
     color: var(--bg); font-weight: 700;
   }
+  .advance-btn.PAYMENT { background: #7a4b2f; color: white; }
   .advance-btn.PENDING { background: var(--pending); }
   .advance-btn.PREPARING { background: var(--preparing); color: white; }
   .advance-btn.READY { background: var(--ready); color: white; opacity: 0.6; cursor: default; }
@@ -145,8 +148,8 @@
 
 <script>
 const REFRESH_MS = {{ refresh_seconds }} * 1000;
-const NEXT_STATUS = { PENDING: 'PREPARING', PREPARING: 'READY', READY: null };
-const BTN_LABEL = { PENDING: 'Start Preparing →', PREPARING: 'Mark Ready →', READY: 'Ready for pickup' };
+const NEXT_STATUS = { PAYMENT: 'PENDING', PENDING: 'PREPARING', PREPARING: 'READY', READY: null };
+const BTN_LABEL = { PAYMENT: 'Confirm Payment →', PENDING: 'Start Preparing →', PREPARING: 'Mark Ready →', READY: 'Ready for pickup' };
 const OVERDUE_MINUTES = 15;
 
 function minutesSince(iso) {
@@ -168,7 +171,7 @@ async function loadOrders() {
 
 function render(orders) {
   const groups = { PENDING: [], PREPARING: [], READY: [] };
-  orders.forEach(o => { if (groups[o.status]) groups[o.status].push(o); });
+  orders.forEach(o => { if (o.status !== 'PAYMENT' && groups[o.status]) groups[o.status].push(o); });
 
   for (const status of ['PENDING', 'PREPARING', 'READY']) {
     document.getElementById('count-' + status).textContent = groups[status].length;

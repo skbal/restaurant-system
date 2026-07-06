@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kitchen · Live Tickets</title>
+<style>
+  :root {
+    --bg: #1C1B19;
+    --panel: #262420;
+    --rule: #3A362F;
+    --ink: #F4EFE6;
+    --dim: #9A9186;
+    --pending: #E8A33D;
+    --preparing: #4A90D9;
+    --ready: #4CAF7D;
+    --overdue: #E5544A;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 28px; border-bottom: 2px solid var(--rule);
+  }
+  header .brand { display: flex; align-items: baseline; gap: 10px; }
+  header .mark { font-family: var(--mono); font-weight: 700; font-size: 13px; letter-spacing: 0.12em; background: var(--ink); color: var(--bg); padding: 4px 8px; }
+  header h1 { font-size: 20px; margin: 0; font-weight: 600; }
+  .clock { font-family: var(--mono); font-size: 13px; color: var(--dim); }
+  nav a { font-family: var(--mono); font-size: 12px; color: var(--ink); text-decoration: none; border: 1px solid var(--rule); padding: 6px 12px; }
+  nav a:hover { background: var(--ink); color: var(--bg); }
+  .topbar { display: flex; align-items: center; gap: 18px; }
+  .live-dot { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 11px; color: var(--dim); }
+  .live-dot .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ready); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.35; } }
+
+  .columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; min-height: calc(100vh - 62px); }
+  .column { padding: 18px; border-right: 1px solid var(--rule); }
+  .column:last-child { border-right: none; }
+  .col-head { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .col-head .swatch { width: 10px; height: 10px; }
+  .swatch.PAYMENT { background: #7a4b2f; }
+  .swatch.PENDING { background: var(--pending); }
+  .swatch.PREPARING { background: var(--preparing); }
+  .swatch.READY { background: var(--ready); }
+  .count { margin-left: auto; font-family: var(--mono); color: var(--bg); background: var(--dim); padding: 2px 8px; border-radius: 10px; font-weight: 700; font-size: 11px; }
+
+  .ticket {
+    background: var(--panel);
+    border-left: 4px solid var(--pending);
+    padding: 12px 14px 14px;
+    margin-bottom: 14px;
+  }
+  .ticket.PAYMENT { border-left-color: #7a4b2f; }
+  .ticket.PREPARING { border-left-color: var(--preparing); }
+  .ticket.READY { border-left-color: var(--ready); }
+  .ticket.overdue {
+    border-left-color: var(--overdue);
+    background: #33211E;
+    animation: overdue-pulse-k 2.4s infinite;
+  }
+  @keyframes overdue-pulse-k {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(229, 84, 74, 0); }
+    50% { box-shadow: 0 0 0 4px rgba(229, 84, 74, 0.25); }
+  }
+  .overdue-flag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: white;
+    background: var(--overdue);
+    padding: 3px 7px;
+    border-radius: 3px;
+    margin-bottom: 8px;
+    letter-spacing: 0.03em;
+  }
+  .ticket-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .order-no { font-family: var(--mono); font-weight: 700; font-size: 18px; }
+  .table-no { font-family: var(--mono); font-size: 11px; color: var(--dim); }
+  .ticket-time { font-family: var(--mono); font-size: 10.5px; color: var(--dim); margin-bottom: 8px; }
+  .items-list { list-style: none; margin: 0 0 10px; padding: 0; font-size: 14.5px; }
+  .items-list li { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dashed var(--rule); }
+  .items-list li .q { font-family: var(--mono); color: var(--dim); }
+  .ticket-notes { font-size: 12px; color: var(--dim); font-style: italic; margin-bottom: 10px; }
+  .advance-btn {
+    width: 100%; padding: 9px; border: none; cursor: pointer;
+    font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.04em; text-transform: uppercase;
+    color: var(--bg); font-weight: 700;
+  }
+  .advance-btn.PAYMENT { background: #7a4b2f; color: white; }
+  .advance-btn.PENDING { background: var(--pending); }
+  .advance-btn.PREPARING { background: var(--preparing); color: white; }
+  .advance-btn.READY { background: var(--ready); color: white; opacity: 0.6; cursor: default; }
+
+  .empty-col { font-family: var(--mono); font-size: 12px; color: var(--dim); text-align: center; padding: 30px 0; border: 1px dashed var(--rule); }
+
+  /* ---------- Responsive: tablets (2 columns) ---------- */
+  @media (max-width: 1024px) {
+    .columns { grid-template-columns: repeat(2, 1fr); }
+    .column:nth-child(3) { border-right: none; grid-column: span 2; border-top: 1px solid var(--rule); }
+    header { padding: 14px 18px; }
+  }
+
+  /* ---------- Responsive: mobile phones (stack, horizontal scroll per column) ---------- */
+  @media (max-width: 640px) {
+    header { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .topbar { width: 100%; justify-content: space-between; }
+    .columns { grid-template-columns: 1fr; }
+    .column { border-right: none; border-bottom: 1px solid var(--rule); padding: 14px; }
+    .column:nth-child(3) { grid-column: auto; border-top: none; }
+    .advance-btn { padding: 12px; font-size: 12.5px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="mark">KT</span>
+    <div>
+      <h1>Kitchen</h1>
+    </div>
+  </div>
+  <div class="topbar">
+    <span class="live-dot"><span class="dot"></span>auto-refresh · {{ refresh_seconds }}s</span>
+    <nav><a href="/frontdesk">← Front Desk</a> <a href="/reports">Reports</a></nav>
+  </div>
+</header>
+
+<div class="columns">
+  <div class="column">
+    <div class="col-head"><span class="swatch PENDING"></span>Pending<span class="count" id="count-PENDING">0</span></div>
+    <div id="col-PENDING"></div>
+  </div>
+  <div class="column">
+    <div class="col-head"><span class="swatch PREPARING"></span>Preparing<span class="count" id="count-PREPARING">0</span></div>
+    <div id="col-PREPARING"></div>
+  </div>
+  <div class="column">
+    <div class="col-head"><span class="swatch READY"></span>Ready<span class="count" id="count-READY">0</span></div>
+    <div id="col-READY"></div>
+  </div>
+</div>
+
+<script>
+const REFRESH_MS = {{ refresh_seconds }} * 1000;
+const NEXT_STATUS = { PAYMENT: 'PENDING', PENDING: 'PREPARING', PREPARING: 'READY', READY: null };
+const BTN_LABEL = { PAYMENT: 'Confirm Payment →', PENDING: 'Start Preparing →', PREPARING: 'Mark Ready →', READY: 'Ready for pickup' };
+const OVERDUE_MINUTES = 15;
+
+function minutesSince(iso) {
+  return (Date.now() - new Date(iso + 'Z')) / 60000;
+}
+
+function timeAgo(iso) {
+  const s = Math.floor((Date.now() - new Date(iso + 'Z')) / 1000);
+  if (s < 60) return s + 's ago';
+  if (s < 3600) return Math.floor(s / 60) + 'm ago';
+  return Math.floor(s / 3600) + 'h ago';
+}
+
+async function loadOrders() {
+  const res = await fetch('/api/orders');
+  const orders = await res.json();
+  render(orders);
+}
+
+function render(orders) {
+  const groups = { PENDING: [], PREPARING: [], READY: [] };
+  orders.forEach(o => { if (o.status !== 'PAYMENT' && groups[o.status]) groups[o.status].push(o); });
+
+  for (const status of ['PENDING', 'PREPARING', 'READY']) {
+    document.getElementById('count-' + status).textContent = groups[status].length;
+    const col = document.getElementById('col-' + status);
+    if (groups[status].length === 0) {
+      col.innerHTML = '<div class="empty-col">No orders</div>';
+      continue;
+    }
+    col.innerHTML = groups[status].map(o => {
+      const itemsHtml = o.items.map(i => `<li><span>${i.name}${i.notes ? ' — ' + i.notes : ''}</span><span class="q">×${i.qty}</span></li>`).join('');
+      const next = NEXT_STATUS[o.status];
+      const btn = next
+        ? `<button class="advance-btn ${o.status}" onclick="advance(${o.id}, '${next}')">${BTN_LABEL[o.status]}</button>`
+        : `<button class="advance-btn ${o.status}" disabled>${BTN_LABEL[o.status]}</button>`;
+      const mins = minutesSince(o.created_at);
+      const isOverdue = o.status !== 'READY' && mins > OVERDUE_MINUTES;
+      return `
+        <div class="ticket ${o.status}${isOverdue ? ' overdue' : ''}">
+          <div class="ticket-top">
+            <span class="order-no">${o.order_number}</span>
+            <span class="table-no">${o.is_mobile ? 'MOBILE ' + o.table_no : 'TABLE ' + o.table_no}</span>
+          </div>
+          ${isOverdue ? `<div class="overdue-flag">⚠ NOT READY — ${Math.floor(mins)}m</div>` : ''}
+          <div class="ticket-time">${timeAgo(o.created_at)}</div>
+          <ul class="items-list">${itemsHtml}</ul>
+          ${o.notes ? `<div class="ticket-notes">"${o.notes}"</div>` : ''}
+          ${btn}
+        </div>`;
+    }).join('');
+  }
+}
+
+async function advance(id, nextStatus) {
+  await fetch(`/api/orders/${id}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status: nextStatus })
+  });
+  loadOrders();
+}
+
+loadOrders();
+setInterval(loadOrders, REFRESH_MS);
+</script>
+</body>
+</html>

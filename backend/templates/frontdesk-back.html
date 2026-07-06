@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Front Desk · Order Counter</title>
+<style>
+  :root {
+    --cream: #FAF6F0;
+    --ink: #2A2622;
+    --paper: #FFFFFF;
+    --rule: #E4DCD1;
+    --accent: #B5502F;
+    --accent-soft: #F1DED4;
+    --pending: #C8862B;
+    --preparing: #3E6FA6;
+    --ready: #3C8D5B;
+    --served: #7A7369;
+    --cancel: #B23A3A;
+    --overdue: #C6302B;
+    --overdue-bg: #FBE7E5;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 22px 32px 16px;
+    border-bottom: 2px solid var(--ink);
+  }
+  header .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  header .brand .mark {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    background: var(--ink);
+    color: var(--cream);
+    padding: 4px 8px;
+  }
+  header h1 { font-size: 20px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+  header .sub { font-size: 12px; color: #8a8175; font-family: var(--mono); }
+  nav a {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink);
+    text-decoration: none;
+    border: 1px solid var(--ink);
+    padding: 6px 12px;
+    letter-spacing: 0.04em;
+  }
+  nav a:hover { background: var(--ink); color: var(--cream); }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 0;
+    min-height: calc(100vh - 66px);
+  }
+  .new-order {
+    border-right: 2px solid var(--ink);
+    padding: 24px;
+    background: var(--paper);
+  }
+  .new-order h2 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #8a8175;
+    margin: 0 0 14px;
+  }
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #8a8175;
+    margin-bottom: 6px;
+  }
+  .field-inline {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .field-inline label {
+    flex: 1 1 0;
+    margin-bottom: 0;
+    min-width: 0;
+  }
+  .field-inline input {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .payment-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+  }
+  .payment-row .field { margin-bottom: 0; }
+  .calc-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    cursor: pointer;
+    text-decoration: none;
+    margin-top: 8px;
+  }
+  .calc-link:hover { text-decoration: underline; }
+  .popup {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(42, 38, 34, 0.65);
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    padding: 20px;
+  }
+  .popup.show { display: flex; }
+  .popup-card {
+    background: var(--paper);
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    width: min(360px, 100%);
+    padding: 18px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.2);
+  }
+  .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+  .calc-grid button { padding: 10px; border: 1px solid var(--rule); background: var(--cream); cursor: pointer; font-size: 14px; }
+  .calc-grid button.op { background: var(--accent-soft); }
+  .calc-screen { width: 100%; padding: 10px; border: 1px solid var(--rule); background: #fffdf9; font-size: 18px; text-align: right; margin-top: 6px; }
+  .field input[type=text], .field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid var(--rule);
+    background: var(--cream);
+    font-size: 15px;
+    font-family: var(--sans);
+    color: var(--ink);
+  }
+  .field input:focus, .field textarea:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+
+  .menu-list { max-height: 320px; overflow-y: auto; border: 1.5px solid var(--rule); }
+  .menu-cat { font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); padding: 5px 10px; }
+  .menu-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 14px;
+  }
+  .menu-row .name { flex: 1; }
+  .menu-row .price { color: #8a8175; font-family: var(--mono); font-size: 12px; margin-right: 10px; }
+  .qty-control { display: flex; align-items: center; gap: 6px; }
+  .qty-control button {
+    width: 24px; height: 24px;
+    border: 1.5px solid var(--ink);
+    background: var(--paper);
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+  }
+  .qty-control button:hover { background: var(--ink); color: var(--cream); }
+  .qty-control span { width: 18px; text-align: center; font-family: var(--mono); font-size: 13px; }
+
+  .place-btn {
+    width: 100%;
+    margin-top: 18px;
+    padding: 13px;
+    background: var(--accent);
+    color: var(--cream);
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  .place-btn:hover { background: #963f24; }
+  .place-btn:disabled { background: #cbb; cursor: not-allowed; }
+  .msg { font-size: 12px; margin-top: 8px; min-height: 16px; }
+  .msg.ok { color: var(--ready); }
+  .msg.err { color: var(--cancel); }
+
+  .board { padding: 24px 28px; }
+  .board-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .board-head h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.12em; color: #8a8175; margin: 0; }
+  .live-dot { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 11px; color: #8a8175; }
+  .live-dot .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ready); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  .tickets { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .ticket {
+    background: var(--paper);
+    border: 1.5px solid var(--ink);
+    position: relative;
+    padding: 14px 16px 16px;
+  }
+  .ticket::before {
+    content: "";
+    position: absolute;
+    top: -1.5px; left: 0; right: 0;
+    height: 4px;
+    background: repeating-linear-gradient(90deg, var(--cream) 0 6px, transparent 6px 12px);
+  }
+  .ticket-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .right-head { display: flex; align-items: center; gap: 8px; }
+  .ticket-minimize {
+    width: 34px;
+    height: 34px;
+    border: 1.5px solid var(--rule);
+    background: var(--cream);
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .ticket-minimize:hover { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+  .ticket.collapsed {
+    max-height: 120px;
+    overflow: hidden;
+  }
+  .ticket.ready-highlight {
+    animation: ready-blink 1.1s ease-in-out 2;
+    border-color: #4fa66f;
+    background: #ecf7ef;
+  }
+  @keyframes ready-blink {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(60, 141, 91, 0.0); }
+    50% { box-shadow: 0 0 15px 3px rgba(60, 141, 91, 0.25); }
+  }
+  .collapsed-summary {
+    display: block;
+    padding: 7px 0 6px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.25;
+    color: #53493f;
+  }
+  .collapsed-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .collapsed-line + .collapsed-line {
+    margin-top: 4px;
+  }
+  .collapsed-main {
+    min-width: 0;
+    flex: 1;
+    font-size: 13.5px;
+  }
+  .collapsed-wait {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .collapsed-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+  .collapsed-amounts {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .collapsed-pill {
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: rgba(122, 75, 47, 0.08);
+    color: var(--ink);
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+  .collapsed-total { font-weight: 700; color: var(--ink); }
+  .collapsed-return { font-size: 12.5px; color: #6a5f52; }
+  .ticket-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; font-size: 12px; margin: 10px 0; color: #6a5f52; }
+  .ticket-total { grid-column: 1 / -1; font-size: 14px; color: var(--ink); }
+  .order-no { font-family: var(--mono); font-weight: 700; font-size: 16px; }
+  .table-no { font-family: var(--mono); font-size: 11px; color: #8a8175; }
+  .status-badge {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 6px 11px;
+    border-radius: 3px;
+    color: white;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+    white-space: nowrap;
+  }
+  .status-PAYMENT { background: #7a4b2f; }
+  .status-PENDING { background: var(--pending); }
+  .status-PREPARING { background: var(--preparing); }
+  .status-READY { background: var(--ready); }
+  .status-SERVED { background: var(--served); }
+  .status-CANCELLED { background: var(--cancel); }
+
+  .ticket.overdue {
+    border-color: var(--overdue);
+    border-width: 2px;
+    background: var(--overdue-bg);
+    animation: overdue-pulse 2.4s infinite;
+  }
+  @keyframes overdue-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(198, 48, 43, 0.0); }
+    50% { box-shadow: 0 0 0 4px rgba(198, 48, 43, 0.15); }
+  }
+  .overdue-flag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: white;
+    background: var(--overdue);
+    padding: 3px 7px;
+    border-radius: 3px;
+    margin-bottom: 8px;
+    letter-spacing: 0.03em;
+  }
+
+  .items-list { list-style: none; margin: 0 0 12px; padding: 0; font-size: 13.5px; }
+  .items-list li { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dashed var(--rule); }
+  .items-list li .q { font-family: var(--mono); color: #8a8175; }
+  .ticket-notes { font-size: 12px; color: #8a8175; font-style: italic; margin-bottom: 10px; }
+  .ticket-time { font-family: var(--mono); font-size: 11px; color: #b0a898; margin-bottom: 10px; }
+
+  .status-controls { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .status-controls button {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.03em;
+    padding: 6px 9px;
+    border: 1.5px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  .status-controls button.active { background: var(--ink); color: var(--cream); }
+  .status-controls button:hover { background: var(--accent); border-color: var(--accent); color: white; }
+  .row-actions { display: flex; gap: 6px; }
+  .row-actions button {
+    flex: 1;
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 7px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .btn-paid { background: var(--ready); border: none; color: white; }
+  .btn-paid:hover { background: #2f724f; }
+  .btn-close { background: var(--served); border: none; color: white; }
+  .btn-close:hover { background: #5f594f; }
+  .btn-cancel { background: none; border: 1.5px solid var(--cancel); color: var(--cancel); }
+  .btn-cancel:hover { background: var(--cancel); color: white; }
+
+  .empty-state { font-family: var(--mono); font-size: 13px; color: #b0a898; padding: 40px 0; text-align: center; border: 1.5px dashed var(--rule); }
+
+  /* ---------- Responsive: tablets ---------- */
+  @media (max-width: 1024px) {
+    .layout { grid-template-columns: 1fr; min-height: auto; }
+    .new-order { border-right: none; border-bottom: 2px solid var(--ink); }
+    .tickets { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+    header { padding: 18px 20px 14px; }
+    .board, .new-order { padding: 20px; }
+  }
+
+  /* ---------- Responsive: mobile phones ---------- */
+  @media (max-width: 640px) {
+    header { flex-direction: column; align-items: flex-start; gap: 10px; }
+    nav { display: flex; gap: 8px; }
+    nav a { padding: 8px 12px; font-size: 11px; }
+    .board, .new-order { padding: 16px; }
+    .menu-list { max-height: 260px; }
+    .menu-row { flex-wrap: wrap; }
+    .menu-row .name { flex-basis: 100%; margin-bottom: 4px; }
+    .tickets { grid-template-columns: 1fr; gap: 12px; }
+    .payment-row { grid-template-columns: 1fr; }
+    .status-controls button, .row-actions button { padding: 10px 8px; font-size: 11.5px; }
+    .place-btn { padding: 15px; font-size: 15px; }
+    .field input[type=text], .field textarea { font-size: 16px; } /* prevents iOS zoom on focus */
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="mark">FD</span>
+    <div>
+      <h1>Front Desk</h1>
+      <div class="sub">order counter</div>
+    </div>
+  </div>
+  <nav><a href="/orderpage">Order Page</a> <a href="/kitchen">Kitchen View →</a> <a href="/reports">Reports</a></nav>
+</header>
+
+<div class="layout">
+  <div class="new-order">
+    <h2>New Order</h2>
+    <div class="field field-inline">
+      <label>Table Number OR Mobile number</label>
+      <input type="text" id="tableNo" value="1" placeholder="e.g. 5 or +15551234567">
+    </div>
+    <div class="field">
+      <label>Menu</label>
+      <div class="menu-list" id="menuList"><div style="padding:12px; font-size:12px; color:#8a8175;">Loading menu…</div></div>
+    </div>
+    <div class="field" style="background: var(--accent-soft); padding: 12px; border-radius: 4px; text-align: center;">
+      <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #8a8175; margin-bottom: 6px;">Order Total</div>
+      <div id="orderTotal" style="font-family: var(--mono); font-size: 22px; font-weight: 700; color: var(--ink);">$0.00</div>
+    </div>
+    <div class="payment-row">
+      <div class="field">
+        <label>Payment Type</label>
+        <select id="paymentType" onchange="updatePaymentFields(); updateOrderTotal();">
+          <option value="cash" selected>Cash</option>
+          <option value="credit">Credit (+13% HST)</option>
+        </select>
+      </div>
+      <div class="field" id="cashPaidField">
+        <label>Cash Tendered</label>
+        <input type="text" id="cashPaid" value="0" placeholder="0">
+      </div>
+    </div>
+    <div class="field">
+      <label>Discount (%) <small>(optional)</small></label>
+      <input type="text" id="discount" value="0" placeholder="0" onchange="updateOrderTotal();">
+    </div>
+    <a class="calc-link" href="#" onclick="event.preventDefault(); openCalculator();">🧮 Open Simple Calculator</a>
+    <div class="field">
+      <label>Notes (optional)</label>
+      <textarea id="orderNotes" rows="2" placeholder="e.g. no onions, extra spicy"></textarea>
+    </div>
+    <button class="place-btn" id="placeBtn" onclick="placeOrder()">Place Order</button>
+    <div class="msg" id="orderMsg"></div>
+  </div>
+
+  <div class="popup" id="calcPopup">
+    <div class="popup-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <strong>Simple Calculator</strong>
+        <a href="#" onclick="event.preventDefault(); closeCalculator();" style="color:var(--accent); text-decoration:none;">Close</a>
+      </div>
+      <input class="calc-screen" id="calcScreen" value="0" readonly>
+      <div class="calc-grid">
+        <button onclick="appendCalc('7')">7</button><button onclick="appendCalc('8')">8</button><button onclick="appendCalc('9')">9</button><button class="op" onclick="appendCalc('/')">÷</button>
+        <button onclick="appendCalc('4')">4</button><button onclick="appendCalc('5')">5</button><button onclick="appendCalc('6')">6</button><button class="op" onclick="appendCalc('*')">×</button>
+        <button onclick="appendCalc('1')">1</button><button onclick="appendCalc('2')">2</button><button onclick="appendCalc('3')">3</button><button class="op" onclick="appendCalc('-')">−</button>
+        <button onclick="appendCalc('0')">0</button><button onclick="appendCalc('.')">.</button><button class="op" onclick="appendPercent()">%</button><button class="op" onclick="clearCalc()">C</button>
+        <button class="op" onclick="calculateResult()" style="grid-column: 1 / -1;">=</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="board">
+    <div class="board-head">
+      <h2>Active Orders</h2>
+      <span class="live-dot"><span class="dot"></span>auto-refresh · {{ refresh_seconds }}s</span>
+    </div>
+    <div class="tickets" id="tickets"><div class="empty-state">Loading orders…</div></div>
+  </div>
+</div>
+
+<script>
+const REFRESH_MS = {{ refresh_seconds }} * 1000;
+const STATUS_FLOW = {{ statuses|tojson }};
+const STATUS_LABELS = { PAYMENT: 'Payment Pending', PENDING: 'Pending', PREPARING: 'Preparing', READY: 'Ready', SERVED: 'Served', CANCELLED: 'Cancelled' };
+const DEFAULT_TABLE_NO = "1";   // <-- change this to whatever your default table/counter number should be
+let menu = [];
+let qtyState = {};
+
+async function loadMenu() {
+  const res = await fetch('/api/menu');
+  menu = await res.json();
+  qtyState = {};
+  menu.forEach(m => qtyState[m.name] = 0);
+  renderMenu();
+}
+
+function renderMenu() {
+  const el = document.getElementById('menuList');
+  const byCat = {};
+  menu.forEach(m => { (byCat[m.category] = byCat[m.category] || []).push(m); });
+  let html = '';
+  for (const cat in byCat) {
+    html += `<div class="menu-cat">${cat}</div>`;
+    byCat[cat].forEach(m => {
+      html += `
+        <div class="menu-row">
+          <span class="name">${m.name}</span>
+          <span class="price">$${m.price.toFixed(2)}</span>
+          <div class="qty-control">
+            <button onclick="changeQty('${m.name}', -1)">−</button>
+            <span id="qty-${cssSafe(m.name)}">0</span>
+            <button onclick="changeQty('${m.name}', 1)">+</button>
+          </div>
+        </div>`;
+    });
+  }
+  el.innerHTML = html;
+}
+
+function cssSafe(name) { return name.replace(/[^a-zA-Z0-9]/g, '_'); }
+
+function changeQty(name, delta) {
+  qtyState[name] = Math.max(0, (qtyState[name] || 0) + delta);
+  document.getElementById('qty-' + cssSafe(name)).textContent = qtyState[name];
+  updateOrderTotal();
+}
+
+function updateOrderTotal() {
+  let subtotal = 0;
+  menu.forEach(m => {
+    const qty = qtyState[m.name] || 0;
+    subtotal += m.price * qty;
+  });
+  
+  const discount = parseFloat(document.getElementById('discount').value) || 0;
+  const discountAmount = subtotal * (discount / 100);
+  let total = subtotal - discountAmount;
+  
+  const paymentType = document.getElementById('paymentType').value;
+  if (paymentType === 'credit') {
+    total = total * 1.13;
+  }
+  
+  document.getElementById('orderTotal').textContent = '$' + total.toFixed(2);
+}
+
+async function placeOrder() {
+  const tableNo = document.getElementById('tableNo').value.trim() || DEFAULT_TABLE_NO;
+  const paymentType = document.getElementById('paymentType').value;
+  const discountValue = parseFloat(document.getElementById('discount').value) || 0;
+  const cashPaidValue = parseFloat(document.getElementById('cashPaid').value) || 0;
+  const notes = document.getElementById('orderNotes').value.trim();
+  const msgEl = document.getElementById('orderMsg');
+  const items = Object.entries(qtyState).filter(([_, q]) => q > 0).map(([name, qty]) => ({ name, qty }));
+
+  if (items.length === 0) { msgEl.textContent = 'Select at least one item.'; msgEl.className = 'msg err'; return; }
+  if (discountValue < 0 || discountValue > 100) { msgEl.textContent = 'Discount must be between 0 and 100.'; msgEl.className = 'msg err'; return; }
+  if (paymentType === 'cash' && cashPaidValue < 0) { msgEl.textContent = 'Cash tendered must be 0 or more.'; msgEl.className = 'msg err'; return; }
+
+  const btn = document.getElementById('placeBtn');
+  btn.disabled = true;
+  try {
+    const body = { table_no: tableNo, items, payment_type: paymentType, discount: discountValue, notes: notes || null };
+    if (paymentType === 'cash') body.cash_paid = cashPaidValue;
+
+    const res = await fetch('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) throw new Error((await res.json()).detail || 'Failed to place order');
+    const order = await res.json();
+    msgEl.textContent = `Order ${order.order_number} placed${order.is_mobile ? ' — SMS will be sent when ready' : ` for table ${tableNo}`}.`;
+    msgEl.className = 'msg ok';
+    document.getElementById('tableNo').value = '';
+    document.getElementById('paymentType').value = 'cash';
+    document.getElementById('cashPaid').value = '0';
+    document.getElementById('discount').value = '0';
+    document.getElementById('orderNotes').value = '';
+    updatePaymentFields();
+    menu.forEach(m => qtyState[m.name] = 0);
+    renderMenu();
+    loadOrders();
+  } catch (e) {
+    msgEl.textContent = e.message;
+    msgEl.className = 'msg err';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function loadOrders() {
+  const res = await fetch('/api/orders');
+  const orders = await res.json();
+  const currentIds = new Set(orders.map(o => o.id));
+
+  for (const id of collapsedOrders) {
+    if (!currentIds.has(id)) {
+      collapsedOrders.delete(id);
+    }
+  }
+
+  orders.forEach(o => {
+    if (!collapsedOrders.has(o.id) && !knownOrderIds.has(o.id)) {
+      collapsedOrders.add(o.id);
+    }
+  });
+
+  knownOrderIds = new Set(currentIds);
+  renderTickets(orders);
+}
+
+const OVERDUE_MINUTES = 15;
+const OVERDUE_STATUSES = ['PENDING', 'PREPARING']; // not yet READY counts as "not ready"
+const collapsedOrders = new Set();
+let knownOrderIds = new Set();
+
+function minutesSince(iso) {
+  return (Date.now() - new Date(iso + 'Z')) / 60000;
+}
+
+function updatePaymentFields() {
+  const paymentType = document.getElementById('paymentType').value;
+  document.getElementById('cashPaidField').style.display = paymentType === 'cash' ? 'block' : 'none';
+}
+
+function timeAgo(iso) {
+  const s = Math.floor((Date.now() - new Date(iso + 'Z')) / 1000);
+  if (s < 60) return s + 's ago';
+  if (s < 3600) return Math.floor(s / 60) + 'm ago';
+  return Math.floor(s / 3600) + 'h ago';
+}
+
+function openCalculator() { document.getElementById('calcPopup').classList.add('show'); }
+function closeCalculator() { document.getElementById('calcPopup').classList.remove('show'); }
+function clearCalc() { document.getElementById('calcScreen').value = '0'; }
+function appendCalc(value) {
+  const screen = document.getElementById('calcScreen');
+  const current = screen.value;
+  screen.value = current === '0' ? value : current + value;
+}
+function appendPercent() {
+  const screen = document.getElementById('calcScreen');
+  const current = screen.value.trim();
+  if (!current || current === '0') return;
+  const numericValue = Number.parseFloat(current);
+  if (Number.isFinite(numericValue)) {
+    screen.value = (numericValue / 100).toString();
+  }
+}
+function calculateResult() {
+  const screen = document.getElementById('calcScreen');
+  try {
+    screen.value = Function(`"use strict"; return (${screen.value.replace(/×/g, '*').replace(/÷/g, '/')})`)();
+  } catch (e) {
+    screen.value = '0';
+  }
+}
+
+function renderTickets(orders) {
+  const el = document.getElementById('tickets');
+  if (orders.length === 0) {
+    el.innerHTML = '<div class="empty-state">No active orders right now.</div>';
+    return;
+  }
+  const sortedOrders = [...orders].sort((a, b) => {
+    const priority = { READY: 0, PAYMENT: 1, PREPARING: 2, PENDING: 3, SERVED: 4, CANCELLED: 5 };
+    const aPriority = priority[a.status] ?? 99;
+    const bPriority = priority[b.status] ?? 99;
+    if (aPriority !== bPriority) return aPriority - bPriority;
+    return minutesSince(b.created_at) - minutesSince(a.created_at);
+  });
+  el.innerHTML = sortedOrders.map(o => {
+    const isCollapsed = collapsedOrders.has(o.id);
+    const itemsHtml = o.items.map(i => `<li><span>${i.name}${i.notes ? ' — ' + i.notes : ''}</span><span class="q">×${i.qty}</span></li>`).join('');
+    const statusBtns = STATUS_FLOW.map(s =>
+      `<button class="${o.status === s ? 'active' : ''}" onclick="setStatus(${o.id}, '${s}')">${s}</button>`
+    ).join('');
+    const mins = minutesSince(o.created_at);
+    const isOverdue = OVERDUE_STATUSES.includes(o.status) && mins > OVERDUE_MINUTES;
+    const paymentLabel = o.payment_type === 'credit' ? 'Credit +HST' : 'Cash';
+    const waitText = o.status === 'READY' ? 'Ready now' : o.status === 'PAYMENT' ? 'Awaiting payment' : `Waiting ${Math.floor(mins)}m`;
+    const readyClass = o.status === 'READY' ? ' ready-highlight' : '';
+    const paymentSummary = o.payment_type === 'cash' ? `Paid $${o.cash_paid.toFixed(2)} · Return $${o.change_due.toFixed(2)}` : `Total $${o.total.toFixed(2)}`;
+    const paymentPill = o.payment_type === 'cash'
+      ? `<span class="collapsed-pill">Paid $${o.cash_paid.toFixed(2)}</span><span class="collapsed-pill">Return $${(o.change_due || 0).toFixed(2)}</span>`
+      : `<span class="collapsed-pill">Paid $${o.total.toFixed(2)}</span>`;
+    const compactPaymentText = o.payment_type === 'credit' ? 'Card' : 'Cash';
+    const collapsedAmountSummary = `
+      <div class="collapsed-line">
+        <span class="collapsed-dot status-${o.status}"></span>
+        <span class="collapsed-wait">${waitText} · ${compactPaymentText}</span>
+      </div>
+      <div class="collapsed-line">
+        <div class="collapsed-amounts">
+          ${paymentPill}
+          <span class="collapsed-pill">Subtotal $${o.subtotal.toFixed(2)}</span>
+        </div>
+      </div>`;
+    return `
+      <div class="ticket${isOverdue ? ' overdue' : ''}${isCollapsed ? ' collapsed' : ''}${readyClass}">
+        <div class="ticket-top">
+          <div>
+            <div class="order-no">${o.order_number}</div>
+            <div class="table-no">${o.is_mobile ? 'MOBILE ' + o.table_no + ' · 📱 SMS on ready' : 'TABLE ' + o.table_no}</div>
+          </div>
+          <div class="right-head">
+            <span class="status-badge status-${o.status}">${STATUS_LABELS[o.status] || o.status}</span>
+            <button class="ticket-minimize" onclick="toggleOrder(${o.id})" aria-label="Toggle order details">${isCollapsed ? '▾' : '▴'}</button>
+          </div>
+        </div>
+        ${isCollapsed ? `<div class="collapsed-summary">${collapsedAmountSummary}</div>` : `
+        ${isOverdue ? `<div class="overdue-flag">⚠ NOT READY — ${Math.floor(mins)}m</div>` : ''}
+        <div class="ticket-time">${timeAgo(o.created_at)} · ${waitText}</div>
+        <ul class="items-list">${itemsHtml}</ul>
+        ${o.notes ? `<div class="ticket-notes">"${o.notes}"</div>` : ''}
+        <div class="ticket-summary">
+          <div>Payment: ${paymentLabel}</div>
+          ${o.payment_type === 'cash' ? `<div>${paymentSummary}</div>` : ''}
+          <div>Discount: ${o.discount.toFixed(0)}%</div>
+          <div>Subtotal: $${o.subtotal.toFixed(2)}</div>
+          ${o.tax ? `<div>Tax: $${o.tax.toFixed(2)}</div>` : ''}
+          <div class="ticket-total"><strong>Total: $${o.total.toFixed(2)}</strong></div>
+        </div>
+        <div class="status-controls">${statusBtns}</div>
+        <div class="row-actions">
+          ${o.status === 'PAYMENT' && /^ORD-5\d{3}$/.test(o.order_number) ? `<button class="btn-paid" onclick="setStatus(${o.id}, 'PENDING')">Paid</button>` : ''}
+          <button class="btn-close" onclick="closeOrder(${o.id})">Close Order</button>
+          <button class="btn-cancel" onclick="setStatus(${o.id}, 'CANCELLED')">Cancel</button>
+        </div>`}
+      </div>`;
+  }).join('');
+}
+
+async function setStatus(id, status) {
+  await fetch(`/api/orders/${id}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status })
+  });
+  loadOrders();
+}
+
+function toggleOrder(id) {
+  if (collapsedOrders.has(id)) {
+    collapsedOrders.delete(id);
+  } else {
+    collapsedOrders.add(id);
+  }
+  loadOrders();
+}
+
+async function closeOrder(id) {
+  await fetch(`/api/orders/${id}/close`, { method: 'POST' });
+  loadOrders();
+}
+
+loadMenu();
+updatePaymentFields();
+loadOrders();
+setInterval(loadOrders, REFRESH_MS);
+</script>
+</body>
+</html>

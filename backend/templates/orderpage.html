@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Online</title>
+<style>
+  :root {
+    --charcoal: #23221D;
+    --charcoal-2: #322E24;
+    --paper: #FBF4E4;
+    --paper-2: #F1E6CD;
+    --turmeric: #E2A63B;
+    --turmeric-dark: #C1860F;
+    --chili: #C1440E;
+    --chili-dark: #9C380C;
+    --curry: #4B6B45;
+    --ink: #23221D;
+    --ink-soft: #756B58;
+    --rule: #E4D6B8;
+    --danger: #B23A3A;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --display: "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- Hero band ---------- */
+  .hero-band {
+    background:
+      radial-gradient(120% 160% at 12% -10%, #3A3527 0%, var(--charcoal) 55%, #191813 100%);
+    color: var(--paper);
+    padding: 18px 20px 56px;
+    position: relative;
+  }
+  .hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    max-width: 720px;
+    margin: 0 auto 34px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .mark {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    background: var(--turmeric);
+    color: var(--charcoal);
+    padding: 5px 9px;
+    border-radius: 4px;
+  }
+  .brand-name { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; color: #C9C2B4; text-transform: uppercase; }
+  .hero-right { display: flex; align-items: center; gap: 10px; }
+  .secure-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    background: rgba(226, 166, 59, 0.14);
+    color: var(--turmeric);
+    font-size: 10.5px;
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-radius: 999px;
+    border: 1px solid rgba(226, 166, 59, 0.3);
+  }
+  .live-dot { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 10.5px; color: #C9C2B4; }
+  .live-dot .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--curry); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  .hero-content { max-width: 720px; margin: 0 auto; text-align: left; }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--turmeric);
+    margin: 0 0 10px;
+  }
+  .hero-content h1 {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(28px, 5vw, 40px);
+    line-height: 1.08;
+    margin: 0 0 10px;
+    letter-spacing: -0.01em;
+  }
+  .hero-content p {
+    font-size: 14.5px;
+    color: #D8D2C4;
+    max-width: 46ch;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  /* ---------- Layout ---------- */
+  .wrap { max-width: 720px; margin: -30px auto 48px; padding: 0 18px; position: relative; z-index: 2; }
+  .card {
+    background: var(--paper);
+    border-radius: 14px;
+    box-shadow: 0 22px 50px rgba(23, 22, 18, 0.22);
+    overflow: hidden;
+  }
+  .card-body { padding: 22px 22px 6px; }
+  .section-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+    margin: 0 0 8px;
+  }
+
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+    font-family: var(--mono);
+  }
+  .field input[type=text], .field select, .field textarea {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1.5px solid var(--rule);
+    background: #FFFDF7;
+    font-size: 15px;
+    font-family: var(--sans);
+    color: var(--ink);
+    border-radius: 9px;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--turmeric-dark);
+    box-shadow: 0 0 0 3px rgba(226, 166, 59, 0.22);
+  }
+
+  /* ---------- Category tabs + search ---------- */
+  .cat-tabs { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+  .cat-tabs button {
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1.5px solid var(--rule);
+    background: #FFFDF7;
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .cat-tabs button:hover { border-color: var(--turmeric-dark); color: var(--ink); }
+  .cat-tabs button.active { background: var(--turmeric); border-color: var(--turmeric); color: var(--charcoal); }
+
+  .menu-search {
+    width: 100%;
+    padding: 9px 13px;
+    border: 1.5px solid var(--rule);
+    background: #FFFDF7;
+    font-size: 14px;
+    font-family: var(--sans);
+    color: var(--ink);
+    border-radius: 9px;
+    margin-bottom: 10px;
+  }
+  .menu-search:focus { outline: none; border-color: var(--turmeric-dark); box-shadow: 0 0 0 3px rgba(226, 166, 59, 0.22); }
+
+  .menu-list {
+    border: 1.5px solid var(--rule);
+    border-radius: 10px;
+    max-height: 300px;
+    overflow-y: auto;
+    background: #FFFDF7;
+  }
+  .menu-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 13px;
+    border-bottom: 1px solid var(--rule);
+    transition: background 0.15s ease;
+  }
+  .menu-row:last-child { border-bottom: none; }
+  .menu-row.has-qty { background: rgba(226, 166, 59, 0.12); }
+  .menu-row .name { flex: 1; min-width: 0; font-size: 14.5px; }
+  .menu-row .price { color: var(--ink-soft); font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+  .menu-empty { padding: 22px 14px; font-size: 13px; color: var(--ink-soft); text-align: center; }
+
+  .qty-control { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .qty-control button {
+    width: 27px; height: 27px;
+    border: 1.5px solid var(--ink);
+    background: var(--paper);
+    cursor: pointer;
+    border-radius: 999px;
+    font-size: 15px;
+    line-height: 1;
+    padding: 0;
+    transition: transform 0.1s ease, background 0.1s ease;
+  }
+  .qty-control button:hover { background: var(--ink); color: var(--paper); }
+  .qty-control button:active { transform: scale(0.9); }
+  .qty-control span { width: 18px; text-align: center; font-family: var(--mono); font-size: 13.5px; font-weight: 600; }
+
+  /* ---------- Order summary (receipt) ---------- */
+  .receipt-tear {
+    position: relative;
+    height: 16px;
+    margin-top: 18px;
+  }
+  .order-summary {
+    background: var(--charcoal);
+    color: var(--paper);
+    padding: 26px 22px 22px;
+    clip-path: polygon(
+      0% 16px, 5% 0, 10% 16px, 15% 0, 20% 16px, 25% 0, 30% 16px, 35% 0, 40% 16px, 45% 0,
+      50% 16px, 55% 0, 60% 16px, 65% 0, 70% 16px, 75% 0, 80% 16px, 85% 0, 90% 16px, 95% 0, 100% 16px,
+      100% 100%, 0% 100%
+    );
+  }
+  .summary-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .summary-head span:first-child {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #C9C2B4;
+  }
+  .summary-count {
+    font-family: var(--mono);
+    font-size: 11px;
+    background: var(--turmeric);
+    color: var(--charcoal);
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .summary-empty { font-size: 13px; color: #97907F; text-align: center; padding: 14px 0; }
+  .summary-items { list-style: none; margin: 0; padding: 0; max-height: 160px; overflow-y: auto; }
+  .summary-items li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px dashed rgba(251, 244, 228, 0.18);
+    font-size: 13.5px;
+  }
+  .summary-items li .s-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .summary-items li .s-qty { font-family: var(--mono); color: var(--turmeric); font-weight: 700; flex-shrink: 0; }
+  .summary-items li .s-line { font-family: var(--mono); flex-shrink: 0; min-width: 54px; text-align: right; }
+  .summary-items li .s-remove {
+    border: none;
+    background: none;
+    color: #C68E7A;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    padding: 0 0 0 2px;
+    flex-shrink: 0;
+  }
+  .summary-breakdown { margin-top: 10px; padding-top: 12px; border-top: 1.5px dashed rgba(251, 244, 228, 0.22); font-size: 13px; }
+  .summary-breakdown .row { display: flex; justify-content: space-between; padding: 2px 0; color: #C9C2B4; }
+  .summary-breakdown .row.total {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--turmeric);
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(251, 244, 228, 0.18);
+  }
+  .barcode {
+    height: 20px;
+    margin: 14px 0 2px;
+    background-image: repeating-linear-gradient(90deg, rgba(251,244,228,0.55) 0 1.5px, transparent 1.5px 4px, rgba(251,244,228,0.3) 4px 5px, transparent 5px 8px);
+    opacity: 0.5;
+  }
+
+  .summary-fields { padding: 18px 22px 0; }
+  .send-btn {
+    width: 100%;
+    margin: 8px 0 0;
+    padding: 15px;
+    background: var(--chili);
+    color: var(--paper);
+    border: none;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 10px;
+    box-shadow: 0 10px 22px rgba(193, 68, 14, 0.3);
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+  .send-btn:hover { background: var(--chili-dark); transform: translateY(-1px); }
+  .send-btn:disabled { background: #C9B79E; cursor: not-allowed; box-shadow: none; transform: none; }
+  .msg { font-size: 12.5px; margin-top: 8px; min-height: 16px; text-align: center; }
+  .msg.ok { color: var(--curry); }
+  .msg.err { color: var(--danger); }
+  .footer-note {
+    margin: 16px 0 0;
+    padding: 16px 22px 20px;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    font-family: var(--mono);
+    line-height: 1.5;
+    text-align: center;
+    border-top: 1px solid var(--rule);
+  }
+
+  /* ---------- Chat teaser banner (inline, drives attention to the floating assistant) ---------- */
+  .chat-teaser {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 16px 0 4px;
+    padding: 12px 14px;
+    background: linear-gradient(90deg, rgba(226,166,59,0.18), rgba(193,68,14,0.10));
+    border: 1.5px dashed var(--turmeric-dark);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .chat-teaser:hover { transform: translateY(-1px); background: linear-gradient(90deg, rgba(226,166,59,0.28), rgba(193,68,14,0.16)); }
+  .chat-teaser .teaser-icon {
+    width: 34px; height: 34px; flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--chili);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .chat-teaser .teaser-text { flex: 1; min-width: 0; }
+  .chat-teaser .teaser-text strong { display: block; font-size: 13.5px; color: var(--ink); }
+  .chat-teaser .teaser-text span { font-size: 12px; color: var(--ink-soft); }
+  .chat-teaser .teaser-arrow { font-family: var(--mono); color: var(--chili); font-size: 18px; flex-shrink: 0; }
+
+  /* ---------- Floating chat assistant ---------- */
+  .chat-fab {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 1200;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, var(--chili), var(--chili-dark));
+    color: var(--paper);
+    font-size: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 12px 28px rgba(193, 68, 14, 0.45);
+    animation: fabPulse 2.4s infinite;
+  }
+  .chat-fab:hover { transform: scale(1.05); }
+  .chat-fab .fab-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: var(--turmeric);
+    color: var(--charcoal);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    min-width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--paper);
+    padding: 0 4px;
+  }
+  .chat-fab .fab-badge.hidden { display: none; }
+  @keyframes fabPulse {
+    0%, 100% { box-shadow: 0 12px 28px rgba(193, 68, 14, 0.45), 0 0 0 0 rgba(193, 68, 14, 0.45); }
+    50% { box-shadow: 0 12px 28px rgba(193, 68, 14, 0.45), 0 0 0 10px rgba(193, 68, 14, 0); }
+  }
+  .chat-tooltip {
+    position: fixed;
+    right: 90px;
+    bottom: 30px;
+    z-index: 1200;
+    background: var(--charcoal);
+    color: var(--paper);
+    font-size: 12.5px;
+    padding: 9px 13px;
+    border-radius: 10px;
+    white-space: nowrap;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    animation: tooltipFade 6s ease forwards;
+    pointer-events: none;
+  }
+  .chat-tooltip::after {
+    content: "";
+    position: absolute;
+    right: -6px;
+    top: 50%;
+    transform: translateY(-50%);
+    border-width: 6px 0 6px 6px;
+    border-style: solid;
+    border-color: transparent transparent transparent var(--charcoal);
+  }
+  @keyframes tooltipFade {
+    0% { opacity: 0; transform: translateY(4px); }
+    8% { opacity: 1; transform: translateY(0); }
+    85% { opacity: 1; }
+    100% { opacity: 0; visibility: hidden; }
+  }
+
+  .chat-card {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 1300;
+    width: min(360px, calc(100vw - 32px));
+    border: 2px solid var(--turmeric-dark);
+    border-radius: 16px;
+    overflow: hidden;
+    background: #FFFDF7;
+    box-shadow: 0 24px 60px rgba(23, 22, 18, 0.35);
+    transform: translateY(20px) scale(0.96);
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+    transition: transform 0.18s ease, opacity 0.18s ease;
+  }
+  .chat-card.open {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+    pointer-events: auto;
+    visibility: visible;
+  }
+  .chat-head {
+    padding: 13px 14px;
+    background: linear-gradient(90deg, var(--charcoal), var(--chili));
+    color: var(--paper);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .chat-head .chat-head-title { display: flex; align-items: center; gap: 8px; }
+  .chat-head .chat-head-title .avatar {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--turmeric);
+    color: var(--charcoal);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .chat-head .chat-head-title .titles { display: flex; flex-direction: column; }
+  .chat-head .chat-head-title .titles strong {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+  .chat-head .chat-head-title .titles span {
+    font-size: 10.5px;
+    color: #C9C2B4;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .chat-head .chat-head-title .titles span .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--curry); animation: pulse 2s infinite; }
+  .chat-close {
+    border: none;
+    background: rgba(251,244,228,0.14);
+    color: var(--paper);
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    font-size: 15px;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .chat-close:hover { background: rgba(251,244,228,0.26); }
+  .chat-body {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .chat-messages {
+    min-height: 160px;
+    max-height: 300px;
+    overflow-y: auto;
+    padding: 8px;
+    background: rgba(226, 166, 59, 0.08);
+    border-radius: 8px;
+    border: 1px solid var(--rule);
+  }
+  .chat-bubble {
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.45;
+    max-width: 90%;
+    margin-bottom: 6px;
+  }
+  .chat-bubble:last-child { margin-bottom: 0; }
+  .chat-bubble.user { background: var(--turmeric); color: var(--charcoal); margin-left: auto; }
+  .chat-bubble.bot { background: var(--paper); color: var(--ink); border: 1px solid var(--rule); white-space: pre-line; }
+  .chat-input-row { display: flex; gap: 8px; }
+  .chat-input-row input {
+    flex: 1;
+    padding: 10px 12px;
+    border: 1.5px solid var(--rule);
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .chat-input-row button {
+    padding: 10px 12px;
+    border: none;
+    border-radius: 8px;
+    background: var(--chili);
+    color: var(--paper);
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .chat-input-row button:disabled { background: #C9B79E; cursor: not-allowed; }
+  .chat-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+    max-height: 130px;
+    overflow-y: auto;
+    padding: 2px;
+  }
+  .chat-option {
+    padding: 6px 9px;
+    border-radius: 999px;
+    background: rgba(226, 166, 59, 0.16);
+    border: 1px solid rgba(226, 166, 59, 0.3);
+    font-size: 12px;
+    color: var(--charcoal);
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.12s ease, transform 0.1s ease;
+  }
+  .chat-option:hover { background: var(--turmeric); transform: translateY(-1px); }
+  .chat-option:active { transform: scale(0.96); }
+  .chat-option .n { font-family: var(--mono); font-weight: 700; color: var(--chili-dark); margin-right: 2px; }
+  .chat-quick-replies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .chat-quick-replies .chat-option { font-weight: 600; }
+  .chat-bubble.bot .chat-line-total {
+    font-weight: 700;
+    color: var(--chili-dark);
+  }
+
+  .chat-quickbar { display: flex; gap: 8px; margin-bottom: 8px; }
+  .chat-quickbar-btn {
+    flex: 1;
+    padding: 8px 6px;
+    border-radius: 8px;
+    border: 1.5px solid var(--rule);
+    background: #FFFDF7;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+  .chat-quickbar-btn:hover { background: rgba(226, 166, 59, 0.18); border-color: var(--turmeric-dark); }
+
+  .cart-edit-block { margin: 6px 0; }
+  .cart-edit-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+    border-bottom: 1px dashed var(--rule);
+    font-size: 13px;
+  }
+  .cart-edit-row:last-child { border-bottom: none; }
+  .cart-edit-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cart-edit-qty { font-family: var(--mono); font-weight: 700; color: var(--chili-dark); flex-shrink: 0; }
+  .cart-edit-controls { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .cart-edit-controls button {
+    width: 22px; height: 22px;
+    border: 1.5px solid var(--ink);
+    background: var(--paper);
+    border-radius: 999px;
+    font-size: 12px;
+    line-height: 1;
+    padding: 0;
+    cursor: pointer;
+  }
+  .cart-edit-controls button:hover { background: var(--ink); color: var(--paper); }
+  .cart-edit-empty { color: var(--ink-soft); font-size: 13px; }
+
+  @media (max-width: 480px) {
+    .chat-card { right: 10px; left: 10px; bottom: 84px; width: auto; }
+    .chat-fab { right: 14px; bottom: 14px; }
+    .chat-tooltip { right: 14px; bottom: 84px; }
+  }
+
+  /* ---------- Confirmation popup ---------- */
+  .popup {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(23, 22, 18, 0.65);
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+  }
+  .popup.show { display: flex; }
+  .popup-card {
+    background: var(--paper);
+    width: min(380px, 100%);
+    padding: 0;
+    text-align: center;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+  }
+  .popup-top {
+    background: var(--charcoal);
+    color: var(--paper);
+    padding: 22px 20px 26px;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), 92% 100%, 84% calc(100% - 10px), 76% 100%, 68% calc(100% - 10px), 60% 100%, 52% calc(100% - 10px), 44% 100%, 36% calc(100% - 10px), 28% 100%, 20% calc(100% - 10px), 12% 100%, 4% calc(100% - 10px), 0 100%);
+  }
+  .popup-top .check {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--curry);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 10px;
+    font-size: 20px;
+  }
+  .popup-top h3 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 18px; }
+  .popup-card .order-no {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--turmeric-dark);
+    margin: 16px 0 6px;
+    letter-spacing: 0.04em;
+  }
+  .popup-card #popupMessage { padding: 0 20px; font-size: 13.5px; color: var(--ink-soft); line-height: 1.5; }
+  .popup-card button {
+    margin: 18px 20px 20px;
+    width: calc(100% - 40px);
+    padding: 12px;
+    border: none;
+    background: var(--ink);
+    color: var(--paper);
+    cursor: pointer;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 13px;
+    border-radius: 9px;
+  }
+  .popup-card button:hover { background: var(--charcoal-2); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+
+  @media (max-width: 480px) {
+    .hero-band { padding: 16px 16px 48px; }
+    .hero-content h1 { font-size: 26px; }
+    .card-body { padding: 18px 16px 4px; }
+    .summary-fields { padding: 16px 16px 0; }
+    .order-summary { padding: 24px 16px 18px; }
+    .field input[type=text], .field textarea { font-size: 16px; } /* prevents iOS zoom on focus */
+  }
+</style>
+</head>
+<body>
+
+<div class="hero-band">
+  <div class="hero-top">
+    <div class="brand">
+      <span class="mark">OP</span>
+      <span class="brand-name">Counter Ordering</span>
+    </div>
+    <div class="hero-right">
+      <span class="live-dot"><span class="dot"></span>Live menu</span>
+      <span class="secure-pill">🔒 Secure order</span>
+    </div>
+  </div>
+  <div class="hero-content">
+    <p class="eyebrow">Online ordering</p>
+    <h1>What are you craving today?</h1>
+    <p>Add dishes to your order below and send it straight to the kitchen counter — no waiting in line.</p>
+  </div>
+</div>
+
+<div class="popup" id="orderPopup">
+  <div class="popup-card">
+    <div class="popup-top">
+      <div class="check">✓</div>
+      <h3>Order sent</h3>
+    </div>
+    <div class="order-no" id="popupOrderNo">ORD-0000</div>
+    <div id="popupMessage">Your order has been received successfully.</div>
+    <button onclick="closePopup()">Got it</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="card">
+    <div class="card-body">
+      <div class="field">
+        <label>Name / table</label>
+        <input type="text" id="tableNo" value="Online" placeholder="e.g. Priya, or Table 12">
+      </div>
+
+      <p class="section-label">Menu</p>
+      <div class="cat-tabs" id="catTabs"></div>
+      <input type="text" class="menu-search" id="menuSearch" placeholder="Search dishes…" oninput="renderMenu()">
+      <div class="menu-list" id="menuList"><div class="menu-empty">Loading menu…</div></div>
+
+      <div class="chat-teaser" onclick="openChat()">
+        <span class="teaser-icon">💬</span>
+        <span class="teaser-text">
+          <strong>Order faster with our chat assistant</strong>
+          <span>See the full menu with numbers — just tap or type a number to add a dish</span>
+        </span>
+        <span class="teaser-arrow">→</span>
+      </div>
+    </div>
+
+    <div class="receipt-tear"></div>
+
+    <div class="order-summary">
+      <div class="summary-head"><span>Your order</span><span class="summary-count" id="summaryCount">0 items</span></div>
+      <div class="summary-empty" id="summaryEmpty">Nothing here yet — tap + on a dish to add it.</div>
+      <ul class="summary-items" id="summaryItems"></ul>
+      <div class="summary-breakdown" id="summaryBreakdown"></div>
+      <div class="barcode"></div>
+    </div>
+
+    <div class="summary-fields">
+      <div class="field">
+        <label>Payment type</label>
+        <select id="paymentType" onchange="updateOrderSummary()">
+          <option value="cash">Cash</option>
+          <option value="credit">Credit (+13% HST)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Notes (optional)</label>
+        <textarea id="orderNotes" rows="2" placeholder="e.g. no onions, extra spicy"></textarea>
+      </div>
+      <button class="send-btn" id="sendBtn" onclick="placeOnlineOrder()">Send order</button>
+      <div class="msg" id="orderMsg"></div>
+    </div>
+    <div class="footer-note">This page is for placing customer orders only — payment is confirmed at the counter.</div>
+  </div>
+</div>
+
+<div class="chat-tooltip" id="chatTooltip">👋 Tap here to see the full menu &amp; order fast!</div>
+
+<button class="chat-fab" id="chatFab" onclick="toggleChat()" aria-label="Open chat assistant">
+  💬
+  <span class="fab-badge" id="fabBadge">1</span>
+</button>
+
+<div class="chat-card" id="chatCard">
+  <div class="chat-head">
+    <div class="chat-head-title">
+      <span class="avatar">🤖</span>
+      <span class="titles">
+        <strong>Order Assistant</strong>
+        <span><span class="dot"></span>Online now</span>
+      </span>
+    </div>
+    <button class="chat-close" onclick="toggleChat()" aria-label="Close chat">×</button>
+  </div>
+  <div class="chat-body">
+    <div class="chat-quickbar">
+      <button type="button" class="chat-quickbar-btn" onclick="showCart()">🛒 View / edit order</button>
+      <button type="button" class="chat-quickbar-btn" onclick="startCheckout()">✅ Checkout</button>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-bubble bot">Hi! 👋 Tap a dish below or type its number to add it. I'll check if you want anything else, then help you pay and confirm your order.</div>
+      <div class="chat-bubble bot">Tip: type e.g. <strong>2x3</strong> to add 3 of dish #2, or type <strong>cart</strong> anytime to view or edit your order.</div>
+    </div>
+    <div class="chat-options" id="chatOptions"></div>
+    <div class="chat-input-row">
+      <input id="chatInput" type="text" placeholder="Type a number, e.g. 2x3, or 'cart'..." />
+      <button id="chatSendBtn" onclick="sendChatMessage()">Send</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let menu = [];
+let qtyState = {};
+let activeCategory = 'All';
+
+async function loadMenu() {
+  const res = await fetch('/api/menu');
+  menu = await res.json();
+  qtyState = {};
+  menu.forEach(m => qtyState[m.name] = 0);
+  renderCategoryTabs();
+  renderMenu();
+  updateOrderSummary();
+  renderChatOptions();
+}
+
+function renderChatOptions() {
+  const el = document.getElementById('chatOptions');
+  if (!menu.length) {
+    el.innerHTML = '';
+    return;
+  }
+  // Every dish gets a stable number based on its position in the full menu,
+  // so "type 7" always matches the same dish shown here.
+  el.innerHTML = menu.map((m, index) => {
+    const num = index + 1;
+    return `<button type="button" class="chat-option" onclick="orderByNumber(${num})">
+      <span class="n">${num}.</span>${escapeHtml(m.name)} — $${m.price.toFixed(2)}
+    </button>`;
+  }).join('');
+}
+
+function escapeHtml(str) {
+  return str.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// Conversation state for the guided chat checkout flow.
+// 'browsing' -> 'awaiting_more' -> 'awaiting_payment' -> 'awaiting_confirm' -> back to 'browsing'
+let chatStage = 'browsing';
+let chatPaymentChoice = null;
+
+function appendUserText(text) {
+  const messages = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'chat-bubble user';
+  div.textContent = text;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function appendBotHTML(html) {
+  const messages = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'chat-bubble bot';
+  div.innerHTML = html;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function appendBotText(text) {
+  appendBotHTML(escapeHtml(text));
+}
+
+function getSelectedItems() {
+  return menu
+    .map(m => ({ name: m.name, price: m.price, qty: qtyState[m.name] || 0 }))
+    .filter(i => i.qty > 0);
+}
+
+function orderByNumber(num, qty) {
+  qty = qty && qty > 0 ? qty : 1;
+  const item = menu[num - 1];
+  if (!item) return;
+  changeQty(item.name, qty);
+  refreshActiveCartBlock();
+  appendBotText(qty === 1 ? `Added #${num} ${item.name} to your order.` : `Added ${qty}× #${num} ${item.name} to your order.`);
+  askWantMore();
+}
+
+function setQtyAbsolute(name, qty) {
+  qtyState[name] = Math.max(0, qty);
+  const qtySpan = document.getElementById('qty-' + cssSafe(name));
+  if (qtySpan) {
+    qtySpan.textContent = qtyState[name];
+    const row = qtySpan.closest('.menu-row');
+    if (row) row.classList.toggle('has-qty', qtyState[name] > 0);
+  }
+  updateOrderSummary();
+}
+
+let chatCartRenderId = 0;
+let activeCartBlockId = null;
+
+function renderCartRowsHTML() {
+  const rows = menu
+    .map((m, idx) => ({ idx, name: m.name, qty: qtyState[m.name] || 0 }))
+    .filter(i => i.qty > 0);
+  if (rows.length === 0) {
+    return '<span class="cart-edit-empty">Your cart is empty.</span>';
+  }
+  return rows.map(i => `
+    <div class="cart-edit-row">
+      <span class="cart-edit-name">#${i.idx + 1} ${escapeHtml(i.name)}</span>
+      <span class="cart-edit-qty">×${i.qty}</span>
+      <span class="cart-edit-controls">
+        <button type="button" onclick="chatAdjustQty(${i.idx}, -1)" aria-label="Decrease">−</button>
+        <button type="button" onclick="chatAdjustQty(${i.idx}, 1)" aria-label="Increase">+</button>
+        <button type="button" onclick="chatRemoveItem(${i.idx})" aria-label="Remove">🗑️</button>
+      </span>
+    </div>`).join('');
+}
+
+function refreshActiveCartBlock() {
+  if (!activeCartBlockId) return;
+  const el = document.getElementById(activeCartBlockId);
+  if (el) el.innerHTML = renderCartRowsHTML();
+  const subtotalEl = document.getElementById(activeCartBlockId + '-subtotal');
+  if (subtotalEl) {
+    const selected = getSelectedItems();
+    const subtotal = selected.reduce((sum, i) => sum + i.price * i.qty, 0);
+    subtotalEl.textContent = `Subtotal: $${subtotal.toFixed(2)}`;
+  }
+}
+
+function chatAdjustQty(idx, delta) {
+  const item = menu[idx];
+  if (!item) return;
+  changeQty(item.name, delta);
+  refreshActiveCartBlock();
+}
+
+function chatRemoveItem(idx) {
+  const item = menu[idx];
+  if (!item) return;
+  removeItem(item.name);
+  refreshActiveCartBlock();
+}
+
+function showCart() {
+  const selected = getSelectedItems();
+  if (selected.length === 0) {
+    appendBotText("Your cart is empty — tap a dish above or type its number to add one.");
+    chatStage = 'browsing';
+    return;
+  }
+  chatCartRenderId += 1;
+  activeCartBlockId = `cartBlock${chatCartRenderId}`;
+  chatStage = 'browsing';
+  appendBotHTML(`
+    Here's your current order — use +/− to adjust, or 🗑️ to remove:
+    <div id="${activeCartBlockId}" class="cart-edit-block">${renderCartRowsHTML()}</div>
+    <div class="chat-quick-replies">
+      <button type="button" class="chat-option" onclick="askWantMore()">➕ Add more</button>
+      <button type="button" class="chat-option" onclick="startCheckout()">✅ Checkout</button>
+    </div>
+  `);
+}
+
+function askWantMore() {
+  chatStage = 'awaiting_more';
+  appendBotHTML(`
+    Want anything else?
+    <div class="chat-quick-replies">
+      <button type="button" class="chat-option" onclick="chatWantMore(true)">➕ Yes, add more</button>
+      <button type="button" class="chat-option" onclick="chatWantMore(false)">✅ No, checkout</button>
+    </div>
+  `);
+}
+
+function chatWantMore(wantsMore) {
+  appendUserText(wantsMore ? 'Yes, add more' : 'No, checkout');
+  if (wantsMore) {
+    chatStage = 'browsing';
+    appendBotText('Sure! Tap a dish above or type its number to add it.');
+  } else {
+    startCheckout();
+  }
+}
+
+function startCheckout() {
+  const selected = getSelectedItems();
+  if (selected.length === 0) {
+    chatStage = 'browsing';
+    appendBotText("You haven't added anything yet — tap a dish above or type its number to get started.");
+    return;
+  }
+  const subtotal = selected.reduce((sum, i) => sum + i.price * i.qty, 0);
+  chatCartRenderId += 1;
+  activeCartBlockId = `cartBlock${chatCartRenderId}`;
+  chatStage = 'awaiting_payment';
+  appendBotHTML(`
+    Here's your order:
+    <div id="${activeCartBlockId}" class="cart-edit-block">${renderCartRowsHTML()}</div>
+    <span class="chat-line-total" id="${activeCartBlockId}-subtotal">Subtotal: $${subtotal.toFixed(2)}</span><br><br>
+    How would you like to pay?
+    <div class="chat-quick-replies">
+      <button type="button" class="chat-option" onclick="chatChoosePayment('cash')">💵 Cash</button>
+      <button type="button" class="chat-option" onclick="chatChoosePayment('credit')">💳 Credit card (+13% HST)</button>
+      <button type="button" class="chat-option" onclick="showCart()">✏️ Edit order</button>
+    </div>
+  `);
+}
+
+function chatChoosePayment(type) {
+  appendUserText(type === 'credit' ? 'Credit card' : 'Cash');
+  chatPaymentChoice = type;
+  const selected = getSelectedItems();
+  const subtotal = selected.reduce((sum, i) => sum + i.price * i.qty, 0);
+  const tax = type === 'credit' ? subtotal * 0.13 : 0;
+  const total = subtotal + tax;
+
+  let breakdown = `Subtotal: $${subtotal.toFixed(2)}`;
+  if (tax > 0) breakdown += `<br>HST (13%): $${tax.toFixed(2)}`;
+  breakdown += `<br><span class="chat-line-total">Total to pay: $${total.toFixed(2)}</span>`;
+
+  chatStage = 'awaiting_confirm';
+  appendBotHTML(`
+    ${breakdown}<br><br>Ready to place this order?
+    <div class="chat-quick-replies">
+      <button type="button" class="chat-option" onclick="chatConfirmOrder(true)">✅ Confirm order</button>
+      <button type="button" class="chat-option" onclick="chatConfirmOrder(false)">✏️ Cancel</button>
+    </div>
+  `);
+}
+
+async function chatConfirmOrder(confirmed) {
+  appendUserText(confirmed ? 'Confirm order' : 'Cancel');
+
+  if (!confirmed) {
+    chatStage = 'browsing';
+    chatPaymentChoice = null;
+    appendBotText('No problem — your items are still saved. Add more any time, or tap "No, checkout" again when ready.');
+    return;
+  }
+
+  const items = Object.entries(qtyState).filter(([_, q]) => q > 0).map(([name, qty]) => ({ name, qty }));
+  if (items.length === 0) {
+    chatStage = 'browsing';
+    appendBotText('Looks like your cart is empty now — add a dish first.');
+    return;
+  }
+
+  const paymentType = chatPaymentChoice === 'credit' ? 'credit' : 'cash';
+  const tableNo = document.getElementById('tableNo').value.trim() || 'Online';
+  const notes = document.getElementById('orderNotes').value.trim();
+
+  // Keep the on-page form in sync with what was chosen in chat.
+  document.getElementById('paymentType').value = paymentType;
+  updateOrderSummary();
+
+  appendBotText('Placing your order…');
+
+  try {
+    const res = await fetch('/api/online-orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ table_no: tableNo, items, payment_type: paymentType, notes: notes || null })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Failed to place order');
+
+    const subtotal = items.reduce((sum, i) => {
+      const m = menu.find(x => x.name === i.name);
+      return sum + (m ? m.price * i.qty : 0);
+    }, 0);
+    const tax = paymentType === 'credit' ? subtotal * 0.13 : 0;
+    const total = subtotal + tax;
+
+    appendBotHTML(`
+      🎉 Order placed!<br>
+      Confirmation #: <strong>${escapeHtml(data.order_number)}</strong><br>
+      Payment: ${paymentType === 'credit' ? 'Credit card' : 'Cash'}<br>
+      <span class="chat-line-total">Total to pay at the counter: $${total.toFixed(2)}</span>
+    `);
+
+    document.getElementById('popupOrderNo').textContent = data.order_number;
+    document.getElementById('popupMessage').textContent = 'Your order has been received. Pay at the counter and we\u2019ll start preparing it right away.';
+    document.getElementById('orderPopup').classList.add('show');
+
+    menu.forEach(m => qtyState[m.name] = 0);
+    renderMenu();
+    updateOrderSummary();
+    chatStage = 'browsing';
+    chatPaymentChoice = null;
+  } catch (e) {
+    appendBotText(`Sorry, something went wrong placing your order: ${e.message}. Want to try again?`);
+    chatStage = 'awaiting_confirm';
+  }
+}
+
+// Loosely parses affirmative/negative replies typed by hand, as a fallback to the quick-reply buttons.
+function parseYesNo(text) {
+  const t = text.trim().toLowerCase();
+  if (/^(y|ya|yea|yes|yeah|yep|yup|sure|ok|okay|confirm|correct|right|please|go ahead)\b/.test(t)) return true;
+  if (/\b(add more|more please|more items|another)\b/.test(t)) return true;
+  if (/^(n|no|nope|nah|cancel|stop)\b/.test(t)) return false;
+  if (/\b(that'?s (it|all)|no more|nothing else|done|finish|checkout|place the order|place order)\b/.test(t)) return false;
+  return null;
+}
+
+function parsePayment(text) {
+  const t = text.trim().toLowerCase();
+  if (/\bcredit|card|visa|mastercard\b/.test(t)) return 'credit';
+  if (/\bcash\b/.test(t)) return 'cash';
+  return null;
+}
+
+function openChat() {
+  document.getElementById('chatCard').classList.add('open');
+  const badge = document.getElementById('fabBadge');
+  if (badge) badge.classList.add('hidden');
+  const tooltip = document.getElementById('chatTooltip');
+  if (tooltip) tooltip.style.display = 'none';
+  const input = document.getElementById('chatInput');
+  if (input) input.focus();
+}
+
+function toggleChat() {
+  const card = document.getElementById('chatCard');
+  const isOpen = card.classList.contains('open');
+  if (isOpen) {
+    card.classList.remove('open');
+  } else {
+    openChat();
+  }
+}
+
+function renderCategoryTabs() {
+  const cats = ['All', ...new Set(menu.map(m => m.category))];
+  document.getElementById('catTabs').innerHTML = cats.map(c =>
+    `<button class="${c === activeCategory ? 'active' : ''}" onclick="setCategory('${c}')">${c}</button>`
+  ).join('');
+}
+
+function setCategory(cat) {
+  activeCategory = cat;
+  renderCategoryTabs();
+  renderMenu();
+}
+
+function renderMenu() {
+  const el = document.getElementById('menuList');
+  const search = (document.getElementById('menuSearch')?.value || '').trim().toLowerCase();
+  let filtered = activeCategory === 'All' ? menu : menu.filter(m => m.category === activeCategory);
+  if (search) filtered = filtered.filter(m => m.name.toLowerCase().includes(search));
+
+  if (filtered.length === 0) {
+    el.innerHTML = '<div class="menu-empty">No dishes match — try a different search.</div>';
+    return;
+  }
+
+  el.innerHTML = filtered.map(m => {
+    const qty = qtyState[m.name] || 0;
+    return `
+      <div class="menu-row${qty > 0 ? ' has-qty' : ''}">
+        <span class="name">${m.name}</span>
+        <span class="price">$${m.price.toFixed(2)}</span>
+        <div class="qty-control">
+          <button onclick="changeQty('${m.name}', -1)">−</button>
+          <span id="qty-${cssSafe(m.name)}">${qty}</span>
+          <button onclick="changeQty('${m.name}', 1)">+</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function cssSafe(name) { return name.replace(/[^a-zA-Z0-9]/g, '_'); }
+
+function closePopup() {
+  document.getElementById('orderPopup').classList.remove('show');
+}
+
+function changeQty(name, delta) {
+  qtyState[name] = Math.max(0, (qtyState[name] || 0) + delta);
+  const qtySpan = document.getElementById('qty-' + cssSafe(name));
+  if (qtySpan) {
+    qtySpan.textContent = qtyState[name];
+    const row = qtySpan.closest('.menu-row');
+    if (row) row.classList.toggle('has-qty', qtyState[name] > 0);
+  }
+  updateOrderSummary();
+}
+
+function removeItem(name) {
+  qtyState[name] = 0;
+  const qtySpan = document.getElementById('qty-' + cssSafe(name));
+  if (qtySpan) {
+    qtySpan.textContent = 0;
+    const row = qtySpan.closest('.menu-row');
+    if (row) row.classList.remove('has-qty');
+  }
+  updateOrderSummary();
+}
+
+function updateOrderSummary() {
+  const selected = menu
+    .map(m => ({ name: m.name, price: m.price, qty: qtyState[m.name] || 0 }))
+    .filter(i => i.qty > 0);
+
+  const itemCount = selected.reduce((sum, i) => sum + i.qty, 0);
+  const subtotal = selected.reduce((sum, i) => sum + i.price * i.qty, 0);
+  const paymentType = document.getElementById('paymentType').value;
+  const tax = paymentType === 'credit' ? subtotal * 0.13 : 0;
+  const total = subtotal + tax;
+
+  document.getElementById('summaryCount').textContent = `${itemCount} item${itemCount === 1 ? '' : 's'}`;
+
+  const emptyEl = document.getElementById('summaryEmpty');
+  const itemsEl = document.getElementById('summaryItems');
+  if (selected.length === 0) {
+    emptyEl.style.display = 'block';
+    itemsEl.innerHTML = '';
+  } else {
+    emptyEl.style.display = 'none';
+    itemsEl.innerHTML = selected.map(i => `
+      <li>
+        <span class="s-name">${i.name}</span>
+        <span class="s-qty">×${i.qty}</span>
+        <span class="s-line">$${(i.price * i.qty).toFixed(2)}</span>
+        <button type="button" class="s-remove" title="Remove" onclick="removeItem('${i.name}')">×</button>
+      </li>`).join('');
+  }
+
+  let breakdown = `<div class="row"><span>Subtotal</span><span>$${subtotal.toFixed(2)}</span></div>`;
+  if (tax > 0) breakdown += `<div class="row"><span>HST (13%)</span><span>$${tax.toFixed(2)}</span></div>`;
+  breakdown += `<div class="row total"><span>Total</span><span>$${total.toFixed(2)}</span></div>`;
+  document.getElementById('summaryBreakdown').innerHTML = breakdown;
+}
+
+async function sendChatMessage() {
+  const input = document.getElementById('chatInput');
+  const btn = document.getElementById('chatSendBtn');
+  const text = (input.value || '').trim();
+  if (!text) return;
+
+  // Global commands: these work no matter what stage the conversation is in,
+  // so a person can jump in and edit their order at any point.
+  if (/^\s*(cart|my order|view order|edit order|edit)\s*$/i.test(text)) {
+    appendUserText(text);
+    input.value = '';
+    showCart();
+    return;
+  }
+
+  const removeMatch = text.match(/^\s*remove\s*#?(\d+)\s*$/i);
+  if (removeMatch && menu.length) {
+    const num = parseInt(removeMatch[1], 10);
+    appendUserText(text);
+    input.value = '';
+    if (menu[num - 1]) {
+      chatRemoveItem(num - 1);
+      appendBotText(`Removed #${num} ${menu[num - 1].name} from your order.`);
+    } else {
+      appendBotText(`I don't see a #${num} on the menu.`);
+    }
+    return;
+  }
+
+  const setMatch = text.match(/^\s*(?:set|change)\s*#?(\d+)\s*(?:to|=)\s*(\d+)\s*$/i);
+  if (setMatch && menu.length) {
+    const num = parseInt(setMatch[1], 10);
+    const qty = parseInt(setMatch[2], 10);
+    appendUserText(text);
+    input.value = '';
+    const item = menu[num - 1];
+    if (!item) {
+      appendBotText(`I don't see a #${num} on the menu.`);
+    } else {
+      setQtyAbsolute(item.name, qty);
+      refreshActiveCartBlock();
+      appendBotText(qty > 0 ? `Set #${num} ${item.name} to ${qty}.` : `Removed #${num} ${item.name} from your order.`);
+    }
+    return;
+  }
+
+  if (chatStage === 'awaiting_more') {
+    const answer = parseYesNo(text);
+    input.value = '';
+    if (answer === null) {
+      appendUserText(text);
+      appendBotText('Sorry, just let me know — add more, or checkout?');
+      return;
+    }
+    chatWantMore(answer);
+    return;
+  }
+
+  if (chatStage === 'awaiting_payment') {
+    const payment = parsePayment(text);
+    input.value = '';
+    if (!payment) {
+      appendUserText(text);
+      appendBotText('Please choose Cash or Credit card to continue, or type "edit" to change your order.');
+      return;
+    }
+    chatChoosePayment(payment);
+    return;
+  }
+
+  if (chatStage === 'awaiting_confirm') {
+    const answer = parseYesNo(text);
+    input.value = '';
+    if (answer === null) {
+      appendUserText(text);
+      appendBotText('Should I go ahead and place the order? (yes/no)');
+      return;
+    }
+    chatConfirmOrder(answer);
+    return;
+  }
+
+  const qtyMatch = text.match(/^\s*#?(\d+)\s*[x×*]\s*(\d+)\s*$/i);
+  if (qtyMatch && menu.length) {
+    const num = parseInt(qtyMatch[1], 10);
+    const qty = parseInt(qtyMatch[2], 10);
+    appendUserText(text);
+    input.value = '';
+    if (!menu[num - 1]) {
+      appendBotText(`I don't see a #${num} on the menu — pick a number between 1 and ${menu.length} from the list below.`);
+    } else if (qty <= 0) {
+      appendBotText('Please enter a quantity of 1 or more, like "2x3" for three of dish #2.');
+    } else {
+      orderByNumber(num, qty);
+    }
+    return;
+  }
+
+  const numberMatch = text.match(/^\s*#?(\d+)\s*$/);
+  if (numberMatch && menu.length) {
+    const num = parseInt(numberMatch[1], 10);
+    appendUserText(text);
+    input.value = '';
+    if (menu[num - 1]) {
+      orderByNumber(num);
+    } else {
+      appendBotText(`I don't see a #${num} on the menu — pick a number between 1 and ${menu.length} from the list below.`);
+    }
+    return;
+  }
+
+  appendUserText(text);
+  input.value = '';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch('/api/chatbot/message', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: text })
+    });
+    const data = await res.json();
+    appendBotText(data.reply || 'Sorry, I could not help right now.');
+  } catch (error) {
+    appendBotText('Sorry, the assistant is unavailable right now.');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function placeOnlineOrder() {
+  const tableNo = document.getElementById('tableNo').value.trim() || 'Online';
+  const paymentType = document.getElementById('paymentType').value;
+  const notes = document.getElementById('orderNotes').value.trim();
+  const msgEl = document.getElementById('orderMsg');
+  const items = Object.entries(qtyState).filter(([_, q]) => q > 0).map(([name, qty]) => ({ name, qty }));
+
+  if (items.length === 0) { msgEl.textContent = 'Select at least one dish first.'; msgEl.className = 'msg err'; return; }
+
+  const btn = document.getElementById('sendBtn');
+  btn.disabled = true;
+  try {
+    const res = await fetch('/api/online-orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ table_no: tableNo, items, payment_type: paymentType, notes: notes || null })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Failed to place online order');
+    msgEl.textContent = `Order ${data.order_number} received. Payment pending.`;
+    msgEl.className = 'msg ok';
+    document.getElementById('popupOrderNo').textContent = data.order_number;
+    document.getElementById('popupMessage').textContent = 'Your order has been received. Pay at the counter and we\u2019ll start preparing it right away.';
+    document.getElementById('orderPopup').classList.add('show');
+    document.getElementById('tableNo').value = 'Online';
+    document.getElementById('orderNotes').value = '';
+    document.getElementById('paymentType').value = 'cash';
+    document.getElementById('menuSearch').value = '';
+    menu.forEach(m => qtyState[m.name] = 0);
+    renderMenu();
+    updateOrderSummary();
+  } catch (e) {
+    msgEl.textContent = e.message;
+    msgEl.className = 'msg err';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') closePopup();
+});
+document.getElementById('chatInput').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    sendChatMessage();
+  }
+});
+
+loadMenu();
+</script>
+</body>
+</html>

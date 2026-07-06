@@ -1,7 +1,7 @@
 import re
 from datetime import datetime, timezone
 from sqlalchemy import Column, Integer, String, Text, DateTime, Boolean, Float
-from database import Base
+from backend.database import Base
 
 
 def utcnow():
@@ -24,7 +24,7 @@ def looks_like_phone_number(value: str) -> bool:
 
 
 # Statuses in the order they normally flow through.
-STATUS_FLOW = ["PENDING", "PREPARING", "READY", "SERVED"]
+STATUS_FLOW = ["PAYMENT", "PENDING", "PREPARING", "READY", "SERVED"]
 # Terminal statuses -> order disappears from both live screens once it hits one of these.
 CLOSED_STATUSES = ["CLOSED", "CANCELLED"]
 ALL_STATUSES = STATUS_FLOW + CLOSED_STATUSES
@@ -39,6 +39,9 @@ class Order(Base):
     items = Column(Text, nullable=False)  # JSON-encoded list of {name, qty, notes}
     status = Column(String, default="PENDING", index=True)
     notes = Column(String, nullable=True)
+    payment_type = Column(String, default="cash", nullable=False, index=True)
+    discount = Column(Float, default=0.0)
+    cash_paid = Column(Float, default=0.0)
     sms_sent = Column(Boolean, default=False)
     created_at = Column(DateTime, default=utcnow)
     updated_at = Column(DateTime, default=utcnow, onupdate=utcnow)

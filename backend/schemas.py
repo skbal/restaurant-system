@@ -12,7 +12,11 @@ class OrderItemIn(BaseModel):
 class OrderCreate(BaseModel):
     table_no: str = "1"
     items: List[OrderItemIn]
+    payment_type: str = "cash"
+    discount: float = 0.0
+    cash_paid: float = 0.0
     notes: Optional[str] = None
+    initial_status: Optional[str] = None
 
 
 class StatusUpdate(BaseModel):
@@ -26,6 +30,13 @@ class OrderOut(BaseModel):
     is_mobile: bool = False
     items: List[OrderItemIn]
     status: str
+    payment_type: str
+    discount: float
+    cash_paid: float
+    change_due: float
+    subtotal: float
+    tax: float
+    total: float
     notes: Optional[str] = None
     created_at: datetime
     updated_at: datetime
